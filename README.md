@@ -1,3 +1,6 @@
+
+<img width="1920" height="1097" alt="dashboard" src="https://github.com/user-attachments/assets/4edfa1e6-22dc-4ab6-a0e0-061cc7cc6937" />
+
 # AI Invoice Management System
 
 An AI-powered invoice management application that extracts invoice information from PDF files and organizes invoice records for easy searching and filtering.
@@ -85,3 +88,5 @@ Open `http://localhost:4200` in your browser.
 **Vaishali Mehta**
 
 GitHub: [visumehta](https://github.com/visumehta)
+
+
