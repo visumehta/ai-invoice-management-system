@@ -77,24 +77,6 @@ $pdf_base64 = base64_encode($pdf_data);
 
 $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent";
 
-
-// $prompt = "
-// Read this invoice PDF carefully.
-
-// Tell me:
-
-// 1. Which marketplace is this invoice from?
-// 2. What is the invoice number?
-// 3. What is the order ID/order number?
-// 4. What is the product name?
-// 5. What is the SKU?
-// 6. What is the quantity?
-// 7. What is the total amount?
-
-// Do not guess any information.
-// If a field is not available, say null.
-// ";
-
 $prompt = "
 Read this invoice PDF carefully and extract all available invoice information.
 
@@ -112,6 +94,11 @@ Marketplace identification rules:
 - Different domains or display names may belong to the same marketplace.
 - Do not invent a marketplace or guess when evidence is insufficient.
 - If the marketplace cannot be identified confidently, return null for normalized_marketplace.
+
+Quality & Math Verification rules:
+- is_tax_valid: Check if taxable/subtotal amount + total tax equals the final invoice total (allow a ±1.00 rounding difference). Return true if valid, false if mismatched, or null if amounts are missing.
+- extraction_confidence: Return 'High' if all key fields (invoice number, date, seller, total amount) are clearly legible; 'Medium' if minor fields are unclear; 'Low' if the scan is blurry or critical numbers are unreadable.
+- review_note: Provide a brief 1-line reason ONLY if is_tax_valid is false or extraction_confidence is not 'High'; otherwise return null.
 ";
 
 // $data = [
@@ -175,7 +162,6 @@ $data = [
             "type" => "OBJECT",
 
             "properties" => [
-
                 "marketplace" => [
                     "type" => "STRING"
                 ],
@@ -313,6 +299,18 @@ $data = [
                 "payment_transaction_id" => [
                     "type" => "STRING",
                     "nullable" => true
+                ],
+                'is_tax_valid' => [
+                    'type' => 'BOOLEAN',
+                    'nullable' => true
+                ],
+                'extraction_confidence' => [
+                    'type' => 'STRING',
+                    'enum' => ['High', 'Medium', 'Low']
+                ],
+                'review_note' => [
+                    'type' => 'STRING',
+                    'nullable' => true
                 ]
 
             ],
@@ -346,7 +344,10 @@ $data = [
                 "other_charges",
                 "total_amount",
                 "payment_mode",
-                "payment_transaction_id"
+                "payment_transaction_id",
+                "is_tax_valid",
+                "extraction_confidence",
+                "review_note"
 
             ]
 
@@ -593,6 +594,12 @@ $payment_mode = $invoice["payment_mode"] ?? null;
 $payment_transaction_id =
     $invoice["payment_transaction_id"] ?? null;
 
+$is_tax_valid = $invoice['is_tax_valid'] ?? null;
+
+$extraction_confidence = $invoice['extraction_confidence'] ?? null;
+
+$review_note = $invoice['review_note'] ?? null;
+
 // ===============================
 // 9. PDF Path
 // ===============================
@@ -693,7 +700,10 @@ $sql = "INSERT INTO invoices (
     payment_transaction_id,
 
     original_pdf_path,
-    ai_raw_response
+    ai_raw_response,
+    is_tax_valid,
+    extraction_confidence,
+    review_note
 
 ) VALUES (
 
@@ -734,7 +744,10 @@ $sql = "INSERT INTO invoices (
     " . sqlValue($payment_transaction_id) . ",
 
     " . sqlValue($original_pdf_path) . ",
-    " . sqlValue($ai_raw_response) . "
+    " . sqlValue($ai_raw_response) . ",
+    " . sqlValue($is_tax_valid) . ",
+    " . sqlValue($extraction_confidence) . ",
+    " . sqlValue($review_note) . "
 
 )";
 

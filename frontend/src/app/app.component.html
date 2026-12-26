@@ -1,25 +1,32 @@
-<div style="border: 1px solid black">
+<div class="app-container">
+
+<div class="card">
   <h2> Filter </h2>
-  <hr />
+  <div class="filter-grid">
+<div class="field-group">
   <h2>Search</h2>
   <div>
     <input type="text" placeholder="Search invoice, order, customer or SKU..." [formControl]="searchControl" />
   </div>
-  <br />
-
+  </div>
+<div class="field-group">
   <h2>MonthPicker</h2>
   <input type="month" [formControl]="monthControl" />
-
+</div>
+<div class="field-group">
   <h2>Marketplace</h2>
   <select [formControl]="marketplaceControl">
     <option value="">All Marketplaces</option>
     @for(marketplace of marketplaces; track marketplace) {
-      <option [value]="marketplace">{{marketplace}}</option>
+    <option [value]="marketplace">{{marketplace}}</option>
     }
   </select>
+  </div>
+  </div>
 </div>
 
-<br />
+<!-- <br /> -->
+ <div class="card">
 
 <h2>Upload Invoice</h2>
 
@@ -98,10 +105,104 @@
 
 </div>
 }
+</div>
 
 <h2>Invoices</h2>
 
-<table border="1" cellpadding="10" cellspacing="0">
+<!-- Top KPI Summary Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0;">
+  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+    <div style="font-size: 12px; color: #64748b;">Total Sales</div>
+    <div style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 4px;">
+      ₹{{ totalSales | number:'1.2-2' }}
+    </div>
+  </div>
+
+  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+    <div style="font-size: 12px; color: #64748b;">Taxable Value</div>
+    <div style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 4px;">
+      ₹{{ totalTaxable | number:'1.2-2' }}
+    </div>
+  </div>
+
+  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+    <div style="font-size: 12px; color: #64748b;">Total GST</div>
+    <div style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 4px;">
+      ₹{{ totalGst | number:'1.2-2' }}
+    </div>
+  </div>
+
+  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+    <div style="font-size: 12px; color: #64748b;">Total Invoices</div>
+    <div style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 4px;">
+      {{ invoices.length }}
+    </div>
+  </div>
+</div>
+
+<!-- Marketplace Breakdown Pills -->
+@if (marketplaceSummary.length > 0) {
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+    <!-- All Marketplaces Pill -->
+    <!-- @for (m of marketplaceSummary; track m.name) {
+      <div style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500;">
+        {{ m.name }}: {{ m.count }} · ₹{{ m.sales | number:'1.2-2' }}
+      </div>
+    } -->
+      <button
+      type="button"
+      (click)="marketplaceControl.setValue('')"
+      [style.background]="!marketplaceControl.value ? '#1e40af' : '#eff6ff'"
+      [style.color]="!marketplaceControl.value ? '#ffffff' : '#1e40af'"
+      style="border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer;">
+      All Marketplaces ({{ allInvoices.length }})
+    </button>
+
+    <!-- Individual Marketplace Pills -->
+    @for (m of marketplaceSummary; track m.name) {
+      <button
+        type="button"
+        (click)="selectMarketplacePill(m.name)"
+        [style.background]="marketplaceControl.value?.toLowerCase() === m.name.toLowerCase() ? '#1e40af' : '#eff6ff'"
+        [style.color]="marketplaceControl.value?.toLowerCase() === m.name.toLowerCase() ? '#ffffff' : '#1e40af'"
+        style="border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer;">
+        {{ m.name }}: {{ m.count }} · ₹{{ m.sales | number:'1.2-2' }}
+      </button>
+    }
+  </div>
+}
+
+
+<div style="display: flex; gap: 10px; margin: 16px 0;">
+  <button (click)="statusFilter = 'all'" [style.background]="statusFilter === 'all' ? '#1e293b' : '#e2e8f0'"
+    [style.color]="statusFilter === 'all' ? '#ffffff' : '#1e293b'"
+    style="padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">
+    All ({{ invoices.length }})
+  </button>
+
+  <button (click)="statusFilter = 'verified'" [style.background]="statusFilter === 'verified' ? '#16a34a' : '#dcfce7'"
+    [style.color]="statusFilter === 'verified' ? '#ffffff' : '#166534'"
+    style="padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">
+    ✅ Verified ({{ verifiedCount }})
+  </button>
+
+  <button (click)="statusFilter = 'review'" [style.background]="statusFilter === 'review' ? '#dc2626' : '#fee2e2'"
+    [style.color]="statusFilter === 'review' ? '#ffffff' : '#991b1b'"
+    style="padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">
+    ⚠️ Needs Review ({{ reviewCount }})
+  </button>
+
+  <button
+  type="button"
+  (click)="exportToCsv()"
+  style="margin-left: auto; padding: 8px 14px; background: #0f172a; color: #ffffff; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">
+  ⬇ Export CSV ({{ filteredInvoices.length }})
+</button>
+
+</div>
+
+<div class="table-wrapper">
+<table>
 
   <thead>
     <tr>
@@ -113,12 +214,14 @@
       <th>SKU</th>
       <th>Quantity</th>
       <th>Total Amount</th>
+      <th>AI Status</th>
+      <th>Action</th>
     </tr>
   </thead>
 
   <tbody>
 
-    @for (invoice of invoices; track invoice.id) {
+    @for (invoice of filteredInvoices; track invoice.id) {
 
     <tr (click)="viewInvoice(invoice)">
 
@@ -138,12 +241,31 @@
 
       <td>{{ invoice.total_amount }}</td>
 
+      <td>
+        @if (!needsReview(invoice)) {
+        <span style="color: green; font-weight: bold;">✅ Verified</span>
+        } @else {
+        <span style="color: #d97706; font-weight: bold;" [title]="invoice.review_note || 'Check invoice details'">
+          ⚠️ Needs Review
+        </span>
+        }
+      </td>
+
+      <td>
+        <button class="btn-edit" (click)="openEdit(invoice); $event.stopPropagation()">
+          Edit
+        </button>
+      </td>
+
+
     </tr>
 
     }
 
   </tbody>
 </table>
+</div>
+
 
 @if (selectedInvoice) {
 
@@ -209,56 +331,84 @@
   {{ selectedInvoice.total_amount }}
 </p>
 
+<!-- New AI Audit Block -->
+<div style="padding: 10px; margin-top: 10px; border-left: 4px solid #2563eb; background: #f8fafc;">
+  <p>
+    <strong>AI Extraction Confidence:</strong>
+    {{ selectedInvoice.extraction_confidence || 'High' }}
+  </p>
+
+  <p>
+    <strong>Tax Math Verified:</strong>
+    {{ (selectedInvoice.is_tax_valid === false || 
+    selectedInvoice.is_tax_valid === 0 || 
+    selectedInvoice.is_tax_valid === '0'
+  ) ? '❌ Mismatch Detected' : '✅
+    Valid' }}
+  </p>
+
+  @if (selectedInvoice.review_note) {
+  <p style="color: #b45309;">
+    <strong>AI Review Note:</strong> {{ selectedInvoice.review_note }}
+  </p>
+  }
+</div>
 }
 
+<div class="ai-card">
+  <h3>Ask AI About Your Invoices</h3>
 
-
-<div class="dashboard">
-
-  <div class="dashboard-card">
-    <span>Total Invoices</span>
-    <h2>{{ totalInvoices }}</h2>
+  <div style="display: flex; gap: 10px; align-items: center;">
+    <input type="text" [formControl]="aiQuestionControl" placeholder="e.g., What are the total Amazon sales and GST?"
+      style="flex: 1; padding: 8px;" (keyup.enter)="askInvoiceAi()" />
+    <button type="button" (click)="askInvoiceAi()" [disabled]="isAskingAi" class="btn btn-primary">
+      {{ isAskingAi ? 'Thinking...' : 'Ask AI' }}
+    </button>
   </div>
 
-  <div class="dashboard-card">
-    <span>Total Sales</span>
-    <h2>₹{{ totalSales}}</h2>
+  @if (aiAnswer) {
+  <div class="ai-answer">
+    <strong>AI Answer:</strong>
+    <p style="margin: 6px 0 0;">{{ aiAnswer }}</p>
   </div>
+  }
+</div>
 
-  <div class="dashboard-card">
-    <span>Total Tax</span>
-    <h2>₹{{ totalTax }}</h2>
+@if (editingInvoice) {
+  <div style="position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+    <div style="background: #fff; padding: 20px; border-radius: 8px; width: 340px; display: flex; flex-direction: column; gap: 10px;">
+      <h3 style="margin: 0;">Review Invoice: {{ editingInvoice.invoice_no }}</h3>
+
+      <label>
+        Taxable Value (₹)
+        <input type="number" step="0.01" [(ngModel)]="editingInvoice.taxable_value" style="width: 100%; padding: 6px; margin-top: 4px;" />
+      </label>
+
+      <label>
+        GST Amount (₹)
+        <input type="number" step="0.01" [(ngModel)]="editingInvoice.gst_amount" style="width: 100%; padding: 6px; margin-top: 4px;" />
+      </label>
+
+      <label>
+        Total Amount (₹)
+        <input type="number" step="0.01" [(ngModel)]="editingInvoice.total_amount" style="width: 100%; padding: 6px; margin-top: 4px;" />
+      </label>
+
+      <label>
+        Review Note
+        <input type="text" [(ngModel)]="editingInvoice.review_note" style="width: 100%; padding: 6px; margin-top: 4px;" />
+      </label>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+        <button (click)="closeEdit()" style="padding: 6px 12px; cursor: pointer;">Cancel</button>
+        <button (click)="saveEdit()" style="padding: 6px 12px; background: #16a34a; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
+          Save & Verify
+        </button>
+      </div>
+    </div>
   </div>
-
-  <div class="dashboard-card">
-    <span>Total Quantity</span>
-    <h2>{{ totalQuantity }}</h2>
-  </div>
-
+}
 </div>
 
 
-
-
-<div class="marketplace-dashboard">
-
-  <div class="marketplace-card">
-    <h3>Amazon</h3>
-    <p>Invoices: {{ amazonInvoices }}</p>
-    <strong>₹{{ amazonSales | number:'1.2-2' }}</strong>
-  </div>
-
-  <div class="marketplace-card">
-    <h3>Flipkart</h3>
-    <p>Invoices: {{ flipkartInvoices }}</p>
-    <strong>₹{{ flipkartSales | number:'1.2-2' }}</strong>
-  </div>
-
-  <div class="marketplace-card">
-    <h3>Meesho</h3>
-    <p>Invoices: {{ meeshoInvoices }}</p>
-    <strong>₹{{ meeshoSales | number:'1.2-2' }}</strong>
-  </div>
-
-</div>
 <router-outlet></router-outlet>

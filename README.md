@@ -4,14 +4,13 @@ An AI-powered invoice management application that extracts invoice information f
 
 ## Features
 
-- Upload PDF invoices for AI-powered data extraction.
-- Extract invoice details and store them in a MySQL database.
-- Support marketplace identification and normalization.
-- Filter invoices by marketplace and month.
-- Search invoice records.
-- Bulk invoice upload.
-- Retry failed invoice processing.
-- View and refresh invoice records.
+- **Bulk PDF Upload & Extraction:** Upload multiple marketplace PDF invoices with real-time progress tracking and retry handling for failed files.
+- **Human-in-the-Loop Review Workflow:** Automatically flags entries based on tax math validation (`is_tax_valid`), extraction confidence, and review notes, with `All`, `Verified`, and `Needs Review` filters.
+- **Inline Edit & Verify:** Edit taxable value, GST amount, total amount, and review notes via a modal and mark invoices as verified directly in MySQL.
+- **AI Query Assistant (RAG):** Ask natural-language questions about sales, orders, and GST using Google Gemini API with optimized SQL column selection.
+- **Live KPI Summary & Marketplace Filtering:** Auto-updated cards for Total Sales, Taxable Value, Total GST, and Total Invoices, plus clickable marketplace pills synced with dropdown, month, and search filters.
+- **CSV Export:** One-click, Excel-compatible (UTF-8 BOM) export of currently filtered invoice records for accounting and GST filing.
+
 
 ## Tech Stack
 
